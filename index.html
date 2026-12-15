@@ -1,1 +1,400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B1 Speaking Studio 🌸 — Học Thuộc &amp; Luyện Thi Vấn Đáp A2–B1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🌸</div>
+        <div>
+          <h1>B1 Speaking Studio <span class="level-pill">A2–B1</span></h1>
+          <p class="brand-sub">Giọng đọc chậm chuẩn giáo viên · AI thông minh hiểu phát âm &amp; hỗ trợ dịch</p>
+        </div>
+      </div>
 
+      <div class="header-actions">
+        <div class="progress-card" title="Tiến độ học thuộc của bạn">
+          <div class="progress-meta">
+            <span>Tiến độ thuộc</span>
+            <strong id="progressText">0 / 31</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+        </div>
+
+        <button class="btn btn-soft btn-sm" id="btnExportProgress" title="Sao lưu tiến độ học tập ra file JSON">
+          💾 Sao lưu
+        </button>
+        <label class="btn btn-soft btn-sm" title="Khôi phục tiến độ từ file JSON">
+          📂 Khôi phục
+          <input type="file" id="inputImportProgress" accept=".json" hidden />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN NAVIGATION -->
+  <nav class="main-nav">
+    <div class="container nav-inner">
+      <div class="tab-group" role="tablist">
+        <button class="tab-btn active" data-tab="part1" role="tab" aria-selected="true">
+          💬 Part 1 <span class="badge-count">9 chủ đề · 72 câu</span>
+        </button>
+        <button class="tab-btn" data-tab="part2" role="tab" aria-selected="false">
+          🎯 Part 2 <span class="badge-count">22 tình huống</span>
+        </button>
+        <button class="tab-btn tab-exam" data-tab="exam" role="tab" aria-selected="false">
+          🎙️ Vấn đáp &amp; Chấm điểm A2–B1
+        </button>
+      </div>
+
+      <div class="voice-controls" title="Điều chỉnh tốc độ đọc của giáo viên ảo">
+        <span class="voice-label">🐢 Tốc độ GV đọc:</span>
+        <select id="speechRateSelect" aria-label="Tốc độ đọc tiếng Anh">
+          <option value="0.58">0.6x (Rất chậm – Luyện từng âm)</option>
+          <option value="0.72" selected>0.75x (Chuẩn GV dạy A2–B1)</option>
+          <option value="0.85">0.85x (Khá – Ôn phản xạ)</option>
+          <option value="0.96">0.95x (Tốc độ tự nhiên)</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="container main-content">
+    <!-- ==================== STUDY VIEW (PART 1 & PART 2) ==================== -->
+    <section id="studyView">
+      <!-- Toolbar -->
+      <div class="toolbar card">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Tìm nhanh câu hỏi, tình huống hoặc từ khóa tiếng Anh / tiếng Việt..."
+            autocomplete="off"
+          />
+          <button class="clear-search" id="btnClearSearch" title="Xóa tìm kiếm" hidden>✕</button>
+        </div>
+
+        <div class="toolbar-buttons">
+          <select id="statusFilterSelect" class="select-pill" aria-label="Lọc theo trạng thái">
+            <option value="all">📋 Tất cả mục</option>
+            <option value="unlearned">⏳ Chưa thuộc</option>
+            <option value="learned">✅ Đã thuộc</option>
+          </select>
+
+          <button class="btn btn-soft" id="btnToggleAllVi" aria-pressed="false">
+            🌐 Dịch tất cả
+          </button>
+
+          <button class="btn btn-soft" id="btnToggleCloze" aria-pressed="false">
+            🙈 Che từ khóa
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic / Situation Pills -->
+      <div class="selector-wrapper">
+        <div class="selector-header">
+          <span id="selectorTitle" class="selector-title">Chọn chủ đề Part 1:</span>
+          <span id="selectorHint" class="selector-hint">Giọng đọc đã chỉnh chậm 0.75x rõ từng chữ · Bấm "🌐 Dịch" bên cạnh từng câu để xem nghĩa</span>
+        </div>
+        <div class="topic-pills" id="topicPills"></div>
+      </div>
+
+      <!-- Study Cards Container -->
+      <div id="studyContainer" class="study-container"></div>
+    </section>
+
+    <!-- ==================== ORAL EXAM VIEW ==================== -->
+    <section id="examView" hidden>
+      <!-- Exam Setup Panel -->
+      <div class="card exam-setup" id="examSetupCard">
+        <div class="section-head">
+          <div>
+            <h2>🎙️ Phòng Thi Vấn Đáp Ảo (Thang điểm 10 – Tinh chỉnh cho A2–B1)</h2>
+            <p class="muted">
+              Hệ thống tích hợp <strong>AI Suy đoán ngữ cảnh thông minh</strong>: tự động hiểu những từ bạn phát âm chưa chuẩn (giống như giáo viên chấm thi thật), tự dịch ý bài nói sang Tiếng Việt và chấm điểm khích lệ theo chuẩn A2–B1.
+            </p>
+          </div>
+          <span class="pill-tag">A2–B1 Friendly AI</span>
+        </div>
+
+        <div class="exam-config-grid">
+          <div class="config-box">
+            <label class="config-label">1. Chọn hình thức vấn đáp</label>
+            <div class="radio-cards" id="examPartSelector">
+              <label class="radio-card active">
+                <input type="radio" name="examPart" value="part1" checked />
+                <div class="radio-title">💬 Part 1: Social Interaction</div>
+                <div class="radio-desc">Trả lời ngắn · Chuẩn <strong>35 giây</strong> / câu</div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="examPart" value="part2" />
+                <div class="radio-title">🎯 Part 2: Solution Discussion</div>
+                <div class="radio-desc">Trình bày lựa chọn · Chuẩn <strong>90 giây</strong> / câu</div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="examPart" value="mixed" />
+                <div class="radio-title">🌟 Thi thử Tổng hợp</div>
+                <div class="radio-desc">Ngẫu nhiên Part 1 (35s) &amp; Part 2 (90s)</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="config-box">
+            <label class="config-label">2. Tùy chọn hỗ trợ học sinh A2–B1</label>
+            <div class="options-stack">
+              <div class="option-row">
+                <span>⏱️ Thời gian trả lời:</span>
+                <select id="examDurationSelect" class="select-pill">
+                  <option value="auto" selected>Tự động theo Part (35s / 90s)</option>
+                  <option value="35">35 giây</option>
+                  <option value="45">45 giây</option>
+                  <option value="60">60 giây</option>
+                  <option value="90">90 giây</option>
+                  <option value="120">120 giây</option>
+                </select>
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chkReadQuestionAloud" checked />
+                <span>🐢 Giáo viên ảo đọc chậm câu hỏi trước khi đếm 3 giây</span>
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chkSmartPhonetic" checked />
+                <span>🧠 AI tự suy đoán &amp; sửa từ phát âm chưa chuẩn</span>
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chkAutoTranslateLive" checked />
+                <span>🇻🇳 Tự động dịch nghĩa tiếng Việt song song khi nói</span>
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chkBeepSound" checked />
+                <span>🔔 Phát tiếng bíp nhẹ báo hiệu 3–2–1</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist of topics/situations -->
+        <div class="checklist-section">
+          <div class="checklist-bar">
+            <div>
+              <strong>3. Tích chọn nội dung vấn đáp</strong>
+              <span class="selected-counter" id="examSelectedCount">(Đã chọn 0 mục)</span>
+            </div>
+            <div class="checklist-actions">
+              <button type="button" class="btn btn-soft btn-xs" id="btnExamSelectAll">Chọn tất cả</button>
+              <button type="button" class="btn btn-soft btn-xs" id="btnExamSelectUnlearned">Chỉ mục chưa thuộc</button>
+              <button type="button" class="btn btn-soft btn-xs" id="btnExamClearAll">Bỏ chọn</button>
+            </div>
+          </div>
+          <div class="exam-checklist" id="examChecklist"></div>
+        </div>
+
+        <div class="exam-start-footer">
+          <button type="button" class="btn btn-primary btn-lg" id="btnStartExam">
+            🚀 Bắt đầu Vấn đáp Ngẫu nhiên
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Exam Stage -->
+      <div class="card exam-stage" id="examStageCard" hidden>
+        <div class="stage-topbar">
+          <span class="stage-badge" id="stagePartBadge">PART 1 · 35 GIÂY</span>
+          <div class="stage-actions-top">
+            <button type="button" class="btn btn-soft btn-sm" id="btnReplayPrompt">🐢 Nghe GV đọc lại đề</button>
+            <button type="button" class="btn btn-soft btn-sm" id="btnToggleScaffold">🆘 Gợi ý khung câu A2–B1</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnExitExam">✕ Thoát phòng thi</button>
+          </div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-topic" id="stageTopicLabel">Topic</div>
+          <h3 class="prompt-question" id="stageQuestionText">Question text here</h3>
+          <div class="prompt-vi-wrap">
+            <button type="button" class="btn-translate-mini" id="btnStageTranslate">🌐 Dịch đề bài</button>
+            <p class="prompt-vi" id="stageQuestionVi" hidden></p>
+          </div>
+
+          <!-- Survival Frame Helper for A2-B1 -->
+          <div class="scaffold-box" id="stageScaffoldBox" hidden></div>
+        </div>
+
+        <!-- 3-Second Countdown Overlay Box -->
+        <div class="countdown-box" id="countdownBox" hidden>
+          <div class="countdown-label">Chuẩn bị trả lời sau...</div>
+          <div class="countdown-number" id="countdownNumber">3</div>
+          <div class="countdown-sub">Cứ nói tự nhiên nhé, AI sẽ tự suy đoán và hiểu phát âm của bạn! 🌸</div>
+        </div>
+
+        <!-- Recording Live Box -->
+        <div class="recording-box" id="recordingBox" hidden>
+          <div class="rec-header">
+            <div class="rec-indicator">
+              <span class="rec-dot"></span>
+              <span id="recStatusText">ĐANG NGHE &amp; CỐ HIỂU BÀI NÓI CỦA BẠN...</span>
+            </div>
+            <div class="rec-timer" id="recTimerDisplay">00:35</div>
+          </div>
+
+          <div class="timer-bar-track">
+            <div class="timer-bar-fill" id="recTimerBar"></div>
+          </div>
+
+          <div class="transcript-panel">
+            <div class="transcript-header">
+              <span>🎙️ Máy nghe trực tiếp (có thể sửa tay nếu muốn):</span>
+              <span class="word-counter" id="liveWordCount">0 từ</span>
+            </div>
+            <textarea
+              id="transcriptInput"
+              rows="4"
+              placeholder="Hãy nói tiếng Anh chậm rãi, rõ ràng... Kể cả phát âm chưa chuẩn máy vẫn sẽ cố suy đoán đúng từ cho bạn!"
+            ></textarea>
+
+            <!-- Live Smart Inference & Translation Preview -->
+            <div class="live-assist-box" id="liveAssistBox" hidden>
+              <div class="assist-row" id="liveInferredRow" hidden>
+                <span class="assist-tag">🧠 AI tự hiểu là:</span>
+                <span id="liveInferredText" class="assist-en"></span>
+              </div>
+              <div class="assist-row" id="liveTranslatedRow" hidden>
+                <span class="assist-tag">🇻🇳 Dịch nghĩa ý bạn nói:</span>
+                <span id="liveTranslatedText" class="assist-vi"></span>
+              </div>
+            </div>
+
+            <div class="mic-warning" id="micWarning" hidden></div>
+          </div>
+
+          <div class="rec-controls">
+            <button type="button" class="btn btn-primary" id="btnFinishRecording">
+              ⏹️ Nộp bài &amp; Chấm điểm A2–B1
+            </button>
+          </div>
+        </div>
+
+        <!-- Grading Result Box -->
+        <div class="result-box" id="resultBox" hidden>
+          <div class="score-hero">
+            <div class="score-circle">
+              <span class="score-value" id="finalScoreValue">8.5</span>
+              <span class="score-max">/ 10</span>
+            </div>
+            <div class="score-summary">
+              <div class="cefr-badge" id="cefrLevelBadge">Đạt chuẩn B1</div>
+              <h3 id="scoreHeadline">Trả lời rõ ý, dễ hiểu!</h3>
+              <p id="scoreSubtext" class="muted">Thời gian nói: 24s · Số từ: 26 từ · Tốc độ: 65 từ/phút</p>
+              <div id="audioPlaybackWrap" class="audio-playback" hidden>
+                <span>🎧 Nghe lại giọng nói của bạn:</span>
+                <audio id="recordedAudioPlayer" controls></audio>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Phonetic Recovery Banner -->
+          <div class="recovery-banner" id="recoveryBanner" hidden></div>
+
+          <!-- 3 Rubric Breakdown -->
+          <div class="rubric-grid">
+            <div class="rubric-card">
+              <div class="rubric-head">
+                <span>1. Truyền đạt ý chính</span>
+                <strong id="rubricContentScore">3.5 / 4.0</strong>
+              </div>
+              <div class="rubric-bar"><div id="rubricContentBar"></div></div>
+              <p class="rubric-note" id="rubricContentNote"></p>
+            </div>
+
+            <div class="rubric-card">
+              <div class="rubric-head">
+                <span>2. Độ trôi chảy &amp; Độ dài A2–B1</span>
+                <strong id="rubricFluencyScore">2.5 / 3.0</strong>
+              </div>
+              <div class="rubric-bar"><div id="rubricFluencyBar"></div></div>
+              <p class="rubric-note" id="rubricFluencyNote"></p>
+            </div>
+
+            <div class="rubric-card">
+              <div class="rubric-head">
+                <span>3. Từ nối &amp; Từ vựng giao tiếp</span>
+                <strong id="rubricVocabScore">2.5 / 3.0</strong>
+              </div>
+              <div class="rubric-bar"><div id="rubricVocabBar"></div></div>
+              <p class="rubric-note" id="rubricVocabNote"></p>
+            </div>
+          </div>
+
+          <!-- Detailed Comparison + Translation -->
+          <div class="comparison-grid">
+            <div class="compare-col">
+              <div class="compare-head-row">
+                <h4>🗣️ Bài nói của bạn (AI đã hỗ trợ hiểu)</h4>
+                <button type="button" class="btn-listen-mini" id="btnToggleResultUserVi">🌐 Dịch bài của bạn</button>
+              </div>
+              <div class="compare-text user-speech" id="resultUserText"></div>
+              <div class="vi-text" id="resultUserViText"></div>
+              <div class="keyword-chips" id="matchedKeywordsBox"></div>
+            </div>
+
+            <div class="compare-col">
+              <div class="compare-head-row">
+                <h4>✨ Bài mẫu chuẩn B1</h4>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn-listen-mini" id="btnListenSampleResult">🐢 Nghe GV đọc</button>
+                  <button type="button" class="btn-listen-mini" id="btnToggleResultSampleVi">🌐 Dịch mẫu</button>
+                </div>
+              </div>
+              <div class="compare-text sample-speech" id="resultSampleText"></div>
+              <div class="vi-text" id="resultSampleViText" hidden></div>
+            </div>
+          </div>
+
+          <div class="result-footer-actions">
+            <button type="button" class="btn btn-soft" id="btnRetryCurrent">🔄 Nói lại câu này</button>
+            <button type="button" class="btn btn-primary" id="btnNextRandomQuestion">➡️ Câu hỏi ngẫu nhiên tiếp theo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Exam History -->
+      <div class="card history-card" id="examHistoryCard">
+        <div class="section-head">
+          <div>
+            <h3>📊 Lịch sử luyện vấn đáp gần đây</h3>
+            <p class="muted">Lưu tự động trên trình duyệt để theo dõi sự tiến bộ điểm A2–B1 của bạn.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" id="btnClearHistory">🗑️ Xóa lịch sử</button>
+        </div>
+        <div id="examHistoryList" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>🌸 <strong>B1 Speaking Studio (A2–B1 Edition)</strong> · Giọng đọc chậm chuẩn giáo viên · AI hỗ trợ suy đoán phát âm &amp; dịch thông minh</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="scoring.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
